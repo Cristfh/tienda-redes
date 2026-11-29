@@ -24,7 +24,7 @@ const keypadKeys = ["1", "2", "3", "4", "5", "6", "7", "8", "9", ".", "0", "dele
 export function YappySimulatorForm({ total }: { total: number }) {
   const router = useRouter()
   const [step, setStep] = useState<PaymentStep>("amount")
-  const [amount, setAmount] = useState("0")
+  const [amount, setAmount] = useState("")
   const [message, setMessage] = useState("")
   const [verified, setVerified] = useState(false)
   const [orderNumber, setOrderNumber] = useState<string | null>(null)
@@ -39,8 +39,12 @@ export function YappySimulatorForm({ total }: { total: number }) {
     return () => window.clearTimeout(timer)
   }, [step])
 
-  const isExactAmount = Math.round(Number(amount) * 100) === Math.round(total * 100)
-  const formattedAmount = Number(amount).toLocaleString("en-US", {
+  const parsedAmount = Number(amount)
+  const isExactAmount =
+    amount !== "" &&
+    Number.isFinite(parsedAmount) &&
+    Math.round(parsedAmount * 100) === Math.round(total * 100)
+  const formattedAmount = Number(amount || "0").toLocaleString("en-US", {
     minimumFractionDigits: 2,
     maximumFractionDigits: 2,
   })
@@ -48,16 +52,18 @@ export function YappySimulatorForm({ total }: { total: number }) {
   const handleKeypad = (key: string) => {
     setAmount(current => {
       if (key === "delete") {
-        return current.length <= 1 ? "0" : current.slice(0, -1)
+        return current.length <= 1 ? "" : current.slice(0, -1)
       }
 
       if (key === ".") {
-        return current.includes(".") ? current : `${current}.`
+        if (current.includes(".")) return current
+        return current ? `${current}.` : "0."
       }
 
       const decimals = current.split(".")[1]
       if (decimals && decimals.length >= 2) return current
-      return current === "0" ? key : `${current}${key}`
+      const currentAmount = current || "0"
+      return currentAmount === "0" ? key : `${currentAmount}${key}`
     })
   }
 
@@ -146,9 +152,20 @@ export function YappySimulatorForm({ total }: { total: number }) {
 
                   <div className="mx-auto mt-3 flex max-w-[245px] items-center justify-center gap-3 border-b border-[#a8ccef] pb-1">
                     <span className="text-3xl font-semibold text-[#1681dc]">$</span>
-                    <output aria-label="Monto ingresado" className="min-w-0 flex-1 text-right text-4xl font-semibold tabular-nums text-[#1979d2]">
-                      {formattedAmount}
-                    </output>
+                    <input
+                      type="text"
+                      inputMode="decimal"
+                      aria-label="Monto ingresado"
+                      autoComplete="off"
+                      value={amount}
+                      placeholder={formattedAmount}
+                      onFocus={event => event.currentTarget.select()}
+                      onChange={event => {
+                        const nextAmount = event.target.value.replace(",", ".")
+                        if (/^\d*\.?\d{0,2}$/.test(nextAmount)) setAmount(nextAmount)
+                      }}
+                      className="min-w-0 flex-1 bg-transparent text-right text-4xl font-semibold tabular-nums text-[#1979d2] outline-none placeholder:text-[#1979d2]"
+                    />
                   </div>
                   <p className="mt-2 text-[11px] text-slate-500">
                     Total del pedido: <span className="font-semibold">{formatCurrency(total)}</span>

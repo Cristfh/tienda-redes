@@ -4,6 +4,7 @@ import { prisma } from "@/lib/prisma"
 import { ProductCard3D } from "@/components/ProductCard3D"
 import { ScrollShowcase } from "@/components/ScrollShowcase"
 import { AboutUs } from "@/components/AboutUs"
+import { HomepageQrButton } from "@/components/HomepageQrButton"
 import { ArrowRight } from "lucide-react"
 
 // 👇 1. Componente para cargar los productos destacados desde Neon
@@ -94,6 +95,7 @@ export default function Home() {
             <Link href="/ofertas" className="text-white font-medium hover:text-emerald-400 transition-colors flex items-center gap-2">
               Ver ofertas <ArrowRight className="w-4 h-4" />
             </Link>
+            <HomepageQrButton />
             <p className="text-sm text-gray-300 max-w-50 leading-tight border-l border-white/30 pl-4">
               Equipos de alto rendimiento para infraestructuras exigentes.
             </p>
