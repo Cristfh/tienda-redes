@@ -120,7 +120,7 @@ export function Navbar() {
                 initial={{ opacity: 0, width: 0 }}
                 animate={{ opacity: 1, width: "auto" }}
                 exit={{ opacity: 0, width: 0 }}
-                className="flex items-center gap-4 border-l border-emerald-500/50 pl-4 overflow-hidden shrink-0"
+                className="hidden items-center gap-4 overflow-hidden border-l border-emerald-500/50 pl-4 lg:flex"
               >
                 {session ? (
                   <>
