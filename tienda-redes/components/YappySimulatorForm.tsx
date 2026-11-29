@@ -122,7 +122,7 @@ export function YappySimulatorForm({ total }: { total: number }) {
 
   return (
     <div className="fixed inset-0 z-[100] flex items-center justify-center bg-[#eaf5fc] p-2 sm:p-5">
-      <div className="relative flex h-[calc(100dvh-1rem)] w-full max-w-[390px] flex-col overflow-hidden rounded-[2.7rem] border-[9px] border-[#18212b] bg-[#f4faff] shadow-[0_28px_80px_rgba(16,45,68,0.3)] sm:h-[min(820px,calc(100dvh-2.5rem))] max-sm:max-w-none max-sm:rounded-none max-sm:border-0">
+      <div className="relative flex h-[calc(100dvh-1rem)] w-full max-w-97.5 flex-col overflow-hidden rounded-[2.7rem] border-[9px] border-[#18212b] bg-[#f4faff] shadow-[0_28px_80px_rgba(16,45,68,0.3)] sm:h-[min(820px,calc(100dvh-2.5rem))] max-sm:max-w-none max-sm:rounded-none max-sm:border-0">
         {step === "amount" && (
           <>
             <header className="relative z-10 flex h-14 shrink-0 items-center justify-center bg-[#21aef0] px-5 text-white">
@@ -150,7 +150,7 @@ export function YappySimulatorForm({ total }: { total: number }) {
                     +507 6000-0000
                   </p>
 
-                  <div className="mx-auto mt-3 flex max-w-[245px] items-center justify-center gap-3 border-b border-[#a8ccef] pb-1">
+                  <div className="mx-auto mt-3 flex max-w-61.25 items-center justify-center gap-3 border-b border-[#a8ccef] pb-1">
                     <span className="text-3xl font-semibold text-[#1681dc]">$</span>
                     <input
                       type="text"
@@ -367,7 +367,7 @@ export function YappySimulatorForm({ total }: { total: number }) {
                     <span className="flex items-center gap-2 text-slate-400">
                       <ShieldCheck className="h-4 w-4" /> Confirmación
                     </span>
-                    <span className="max-w-[150px] truncate text-right font-medium text-slate-700">{orderNumber}</span>
+                    <span className="max-w-37.5 truncate text-right font-medium text-slate-700">{orderNumber}</span>
                   </div>
                 </div>
 
