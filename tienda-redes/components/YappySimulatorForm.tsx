@@ -121,7 +121,7 @@ export function YappySimulatorForm({ total }: { total: number }) {
   }
 
   return (
-    <div className="fixed inset-0 z-[100] flex items-center justify-center bg-[#eaf5fc] p-2 sm:p-5">
+    <div className="fixed inset-0 z-100 flex items-center justify-center bg-[#eaf5fc] p-2 sm:p-5">
       <div className="relative flex h-[calc(100dvh-1rem)] w-full max-w-97.5 flex-col overflow-hidden rounded-[2.7rem] border-[9px] border-[#18212b] bg-[#f4faff] shadow-[0_28px_80px_rgba(16,45,68,0.3)] sm:h-[min(820px,calc(100dvh-2.5rem))] max-sm:max-w-none max-sm:rounded-none max-sm:border-0">
         {step === "amount" && (
           <>
