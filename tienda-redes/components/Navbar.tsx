@@ -5,7 +5,7 @@ import Link from "next/link"
 import { useSession, signOut } from "next-auth/react"
 import { motion, AnimatePresence } from "framer-motion"
 import { usePathname } from "next/navigation"
-import { Home, Box, Tag, ShoppingCart, User, LayoutDashboard } from "lucide-react" // 👈 Agregamos LayoutDashboard
+import { Home, Box, Tag, ShoppingCart, User, LayoutDashboard, Menu, X } from "lucide-react"
 import { useState, useEffect } from "react"
 
 export function Navbar() {
@@ -15,6 +15,7 @@ export function Navbar() {
   
   const [isCompact, setIsCompact] = useState(false)
   const [lastScrollY, setLastScrollY] = useState(0)
+  const [isMenuOpen, setIsMenuOpen] = useState(false)
 
   useEffect(() => {
     const handleScroll = () => {
@@ -31,6 +32,17 @@ export function Navbar() {
     return () => window.removeEventListener("scroll", handleScroll)
   }, [lastScrollY])
 
+  useEffect(() => {
+    if (!isMenuOpen) return
+
+    function handleKeyDown(event: KeyboardEvent) {
+      if (event.key === "Escape") setIsMenuOpen(false)
+    }
+
+    window.addEventListener("keydown", handleKeyDown)
+    return () => window.removeEventListener("keydown", handleKeyDown)
+  }, [isMenuOpen])
+
   // 👇 Ocultamos el Navbar en el login y en todo el panel de admin
   if (!showNavbar) return null
 
@@ -39,7 +51,7 @@ export function Navbar() {
       <motion.div 
         layout
         transition={{ type: "spring", stiffness: 400, damping: 30 }}
-        className={`bg-gradientss-to-r from-emerald-800/95 to-green-700/95 backdrop-blur-xl border border-emerald-500/30 shadow-[0_8px_32px_rgba(5,150,105,0.3)] flex items-center justify-between flex-nowrap overflow-hidden ${
+        className={`bg-linear-to-r from-emerald-800/95 to-green-700/95 backdrop-blur-xl border border-emerald-500/30 shadow-[0_8px_32px_rgba(5,150,105,0.3)] flex items-center justify-between flex-nowrap overflow-hidden ${
           isCompact 
             ? "rounded-full w-auto px-4 py-3 gap-4" 
             : "rounded-full w-full max-w-6xl px-6 py-3"
@@ -87,9 +99,20 @@ export function Navbar() {
         {/* BOTONES DERECHA */}
         <div className="flex items-center gap-4 shrink-0">
           
-          <Link href="/carrito" className="text-emerald-50 hover:text-white md:hidden shrink-0">
+          <Link href="/carrito" aria-label="Carrito" className="text-emerald-50 hover:text-white lg:hidden shrink-0">
             <ShoppingCart className="w-5 h-5" />
           </Link>
+
+          <button
+            type="button"
+            onClick={() => setIsMenuOpen((open) => !open)}
+            aria-label={isMenuOpen ? "Cerrar menú" : "Abrir menú"}
+            aria-expanded={isMenuOpen}
+            aria-controls="mobile-nav-menu"
+            className="flex h-10 w-10 items-center justify-center rounded-full text-emerald-50 transition-colors hover:bg-white/10 hover:text-white lg:hidden"
+          >
+            {isMenuOpen ? <X className="h-5 w-5" /> : <Menu className="h-5 w-5" />}
+          </button>
 
           <AnimatePresence>
             {!isCompact && (
@@ -123,10 +146,11 @@ export function Navbar() {
                     </button>
                   </>
                 ) : (
-                  <Link href="/login">
-                    <button className="bg-white text-emerald-800 px-6 py-2 rounded-full text-sm font-bold shadow-lg shadow-emerald-900/20 whitespace-nowrap">
-                      Entrar
-                    </button>
+                  <Link
+                    href="/login"
+                    className="bg-white text-emerald-800 px-6 py-2 rounded-full text-sm font-bold shadow-lg shadow-emerald-900/20 whitespace-nowrap"
+                  >
+                    Entrar
                   </Link>
                 )}
               </motion.div>
@@ -135,6 +159,58 @@ export function Navbar() {
         </div>
 
       </motion.div>
+
+      <AnimatePresence>
+        {isMenuOpen && (
+          <motion.div
+            id="mobile-nav-menu"
+            initial={{ opacity: 0, y: -8 }}
+            animate={{ opacity: 1, y: 0 }}
+            exit={{ opacity: 0, y: -8 }}
+            className="absolute left-4 right-4 top-full mx-auto mt-3 max-w-6xl rounded-3xl border border-emerald-500/30 bg-emerald-950/95 p-3 text-white shadow-xl backdrop-blur-xl lg:hidden"
+          >
+            <div className="grid gap-1">
+              <Link href="/" onClick={() => setIsMenuOpen(false)} className="flex items-center gap-3 rounded-2xl px-4 py-3 text-sm text-emerald-50 transition-colors hover:bg-white/10 hover:text-white">
+                <Home className="h-4 w-4" /> Inicio
+              </Link>
+              <Link href="/productos" onClick={() => setIsMenuOpen(false)} className="flex items-center gap-3 rounded-2xl px-4 py-3 text-sm text-emerald-50 transition-colors hover:bg-white/10 hover:text-white">
+                <Box className="h-4 w-4" /> Productos
+              </Link>
+              <Link href="/ofertas" onClick={() => setIsMenuOpen(false)} className="flex items-center gap-3 rounded-2xl px-4 py-3 text-sm text-emerald-50 transition-colors hover:bg-white/10 hover:text-white">
+                <Tag className="h-4 w-4" /> Ofertas
+              </Link>
+              <Link href="/carrito" onClick={() => setIsMenuOpen(false)} className="flex items-center gap-3 rounded-2xl px-4 py-3 text-sm text-emerald-50 transition-colors hover:bg-white/10 hover:text-white">
+                <ShoppingCart className="h-4 w-4" /> Carrito
+              </Link>
+              <Link
+                href={session ? "/mis-pedidos" : "/login"}
+                onClick={() => setIsMenuOpen(false)}
+                className="flex items-center gap-3 rounded-2xl px-4 py-3 text-sm text-emerald-50 transition-colors hover:bg-white/10 hover:text-white"
+              >
+                <User className="h-4 w-4" /> Mi cuenta
+              </Link>
+              {session?.user?.role === "ADMIN" && (
+                <Link href="/admin" onClick={() => setIsMenuOpen(false)} className="flex items-center gap-3 rounded-2xl px-4 py-3 text-sm text-emerald-50 transition-colors hover:bg-white/10 hover:text-white">
+                  <LayoutDashboard className="h-4 w-4" /> Administración
+                </Link>
+              )}
+            </div>
+
+            {session && (
+              <div className="mt-2 border-t border-white/10 pt-2">
+                <p className="px-4 py-2 text-sm text-emerald-200">{session.user?.name ?? session.user?.email}</p>
+                <button
+                  type="button"
+                  onClick={() => signOut({ callbackUrl: "/" })}
+                  className="w-full rounded-2xl px-4 py-3 text-left text-sm text-emerald-50 transition-colors hover:bg-white/10 hover:text-white"
+                >
+                  Cerrar sesión
+                </button>
+              </div>
+            )}
+          </motion.div>
+        )}
+      </AnimatePresence>
     </nav>
   )
 }
