@@ -30,8 +30,8 @@ async function YappySimulatorContent() {
 
 function YappySimulatorLoading() {
   return (
-    <div className="fixed inset-0 z-[100] flex items-center justify-center bg-[#eaf5fc] p-2 sm:p-5">
-      <div className="flex h-[calc(100dvh-1rem)] w-full max-w-[390px] animate-pulse items-center justify-center rounded-[2.7rem] border-[9px] border-[#18212b] bg-[#f4faff] sm:h-[min(820px,calc(100dvh-2.5rem))] max-sm:max-w-none max-sm:rounded-none max-sm:border-0">
+    <div className="fixed inset-0 z-100 flex items-center justify-center bg-[#eaf5fc] p-2 sm:p-5">
+      <div className="flex h-[calc(100dvh-1rem)] w-full max-w-97.5 animate-pulse items-center justify-center rounded-[2.7rem] border-[9px] border-[#18212b] bg-[#f4faff] sm:h-[min(820px,calc(100dvh-2.5rem))] max-sm:max-w-none max-sm:rounded-none max-sm:border-0">
         <div className="h-10 w-10 animate-spin rounded-full border-4 border-[#b2d2ef] border-t-[#1472bd]" />
       </div>
     </div>
