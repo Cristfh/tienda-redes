@@ -30,13 +30,28 @@ export async function getOrCreateActiveCart(create: boolean, select?: { id: true
     })
   }
 
-  // Buscar por userId primero; solo usar sessionId si no hay usuario logueado
+  // Buscar primero el carrito de usuario y adoptar su carrito de invitado si existe.
   let cart = await prisma.cart.findFirst({
     where: userId
       ? { userId, status: "active" }
       : { sessionId: sessionId!, status: "active" },
     ...(select ? { select } : {})
   })
+
+  if (!cart && userId && sessionId) {
+    const guestCart = await prisma.cart.findFirst({
+      where: { sessionId, status: "active" },
+      ...(select ? { select } : {})
+    })
+
+    if (guestCart) {
+      cart = await prisma.cart.update({
+        where: { id: guestCart.id },
+        data: { userId, sessionId: null },
+        ...(select ? { select } : {})
+      })
+    }
+  }
 
   if (!cart && create) {
     cart = await prisma.cart.create({

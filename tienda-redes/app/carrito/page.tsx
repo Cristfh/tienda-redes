@@ -1,28 +1,21 @@
 // app/carrito/page.tsx
 import { Suspense } from "react"
 import { prisma } from "@/lib/prisma"
-import { cookies } from "next/headers"
-import { getServerSession } from "next-auth"
-import { authOptions } from "@/app/api/auth/[...nextauth]/route"
+import { getOrCreateActiveCart } from "@/lib/actions/cart"
 import { formatCurrency } from "@/lib/utils"
 import Link from "next/link"
 import { ShoppingBag, ArrowRight } from "lucide-react"
 import { RemoveCartButton } from "@/components/RemoveCartButton"
 
 async function CartContent() {
-  const session = await getServerSession(authOptions)
-  const cookieStore = await cookies()
-  const sessionId = cookieStore.get("cart_session")?.value
+  const activeCart = await getOrCreateActiveCart(false, { id: true })
 
-  const cart = await prisma.cart.findFirst({
-    where: {
-      OR: [{ userId: session?.user?.id }, { sessionId }],
-      status: "active"
-    },
+  const cart = activeCart ? await prisma.cart.findUnique({
+    where: { id: activeCart.id },
     include: {
       items: { include: { variant: { include: { product: true } } } }
     }
-  })
+  }) : null
 
   // --- ESTADO VACÍO PREMIUM ---
   if (!cart || cart.items.length === 0) {

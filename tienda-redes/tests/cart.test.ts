@@ -1,5 +1,5 @@
 import { describe, it, expect, vi, beforeEach } from "vitest"
-import { addToCart, removeFromCart } from "@/lib/actions/cart"
+import { addToCart, getOrCreateActiveCart, removeFromCart } from "@/lib/actions/cart"
 import { prismaMock } from "./setup"
 import { getServerSession } from "next-auth"
 import { cookies } from "next/headers"
@@ -35,6 +35,26 @@ describe("addToCart — validaciones", () => {
 
     expect(result).toEqual({ success: false, error: "El producto no existe" })
     expect(prismaMock.cartItem.upsert).not.toHaveBeenCalled()
+  })
+})
+
+describe("getOrCreateActiveCart — carrito de invitado al iniciar sesión", () => {
+  it("vincula el carrito de la cookie al usuario si aún no tiene uno", async () => {
+    mockedSession.mockResolvedValue({ user: { id: "user-1" } } as never)
+    mockedCookies.mockResolvedValue({ get: () => ({ value: "s-1" }), set: vi.fn() } as never)
+    prismaMock.cart.findFirst
+      .mockResolvedValueOnce(null)
+      .mockResolvedValueOnce({ id: "guest-cart-1" })
+    prismaMock.cart.update.mockResolvedValue({ id: "guest-cart-1" })
+
+    const result = await getOrCreateActiveCart(false, { id: true })
+
+    expect(result).toEqual({ id: "guest-cart-1" })
+    expect(prismaMock.cart.update).toHaveBeenCalledWith({
+      where: { id: "guest-cart-1" },
+      data: { userId: "user-1", sessionId: null },
+      select: { id: true }
+    })
   })
 })
 
