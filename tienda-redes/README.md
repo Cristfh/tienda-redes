@@ -8,6 +8,7 @@ Tienda en línea para explorar y vender equipos de redes y conectividad. Incluye
 - Tailwind CSS 4
 - PostgreSQL y Prisma ORM
 - NextAuth.js para autenticación
+- Registro público de clientes con contraseñas protegidas mediante hash
 - Vitest para pruebas
 - Generación de códigos QR para compartir el sitio
 
@@ -58,6 +59,8 @@ npm run dev
 ```
 
 Abre [http://localhost:3000](http://localhost:3000).
+
+Los clientes nuevos pueden crear una cuenta desde `/registro` o desde el enlace del login. Las cuentas públicas se crean como clientes; la cuenta administradora se configura aparte con `ADMIN_EMAIL` y `ADMIN_PASSWORD` al ejecutar el seed.
 
 ## Comandos disponibles
 

@@ -84,14 +84,15 @@ export default function LoginPage() {
           </motion.div>
         )}
 
-        <form onSubmit={handleSubmit} className="space-y-5">
+        <form onSubmit={handleSubmit} autoComplete="off" className="space-y-5">
           <div>
             <label className="block text-sm font-medium text-gray-300 mb-2">Correo Electrónico</label>
             <input
               type="email"
+              name="login-email"
               value={email}
               onChange={(e) => setEmail(e.target.value)}
-              autoComplete="email"
+              autoComplete="off"
               autoCapitalize="none"
               spellCheck={false}
               className="w-full bg-[#0a0f14] border border-white/10 p-4 rounded-xl text-white outline-none focus:border-emerald-500 focus:ring-1 focus:ring-emerald-500 transition-all"
@@ -104,9 +105,10 @@ export default function LoginPage() {
             <label className="block text-sm font-medium text-gray-300 mb-2">Contraseña</label>
             <input
               type="password"
+              name="login-password"
               value={password}
               onChange={(e) => setPassword(e.target.value)}
-              autoComplete="current-password"
+              autoComplete="new-password"
               className="w-full bg-[#0a0f14] border border-white/10 p-4 rounded-xl text-white outline-none focus:border-emerald-500 focus:ring-1 focus:ring-emerald-500 transition-all"
               placeholder="••••••••"
               required
@@ -130,6 +132,12 @@ export default function LoginPage() {
         </form>
 
         <div className="mt-8 text-center text-sm text-gray-500">
+          <p className="mb-4">
+            ¿Eres nuevo?{" "}
+            <Link href="/registro" className="text-emerald-400 hover:text-emerald-300 transition-colors">
+              Crear una cuenta
+            </Link>
+          </p>
           <Link href="/" className="hover:text-emerald-400 transition-colors">
             ← Volver a la tienda
           </Link>

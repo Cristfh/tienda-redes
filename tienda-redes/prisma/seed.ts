@@ -5,7 +5,7 @@ import bcrypt from "bcryptjs"
 const prisma = new PrismaClient()
 
 async function main() {
-  const adminEmail = process.env.ADMIN_EMAIL?.trim()
+  const adminEmail = process.env.ADMIN_EMAIL?.trim().toLowerCase()
   const adminPassword = process.env.ADMIN_PASSWORD
   if (!adminEmail || !adminPassword?.trim()) {
     throw new Error("ADMIN_EMAIL y ADMIN_PASSWORD son obligatorios para ejecutar el seed")

@@ -117,7 +117,9 @@ export async function addToCart(variantId: string, quantity: number = 1) {
   }
 }
 
-export async function removeFromCart(itemId: string) {
+export async function removeFromCart(itemId: string): Promise<
+  { success: true } | { success: false; error: string }
+> {
   try {
     const cart = await getOrCreateActiveCart(false, { id: true })
 

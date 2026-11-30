@@ -11,7 +11,7 @@ import { useState, useEffect } from "react"
 export function Navbar() {
   const { data: session } = useSession()
   const pathname = usePathname()
-  const showNavbar = pathname !== "/login" && !pathname.startsWith("/admin")
+  const showNavbar = pathname !== "/login" && pathname !== "/registro" && !pathname.startsWith("/admin")
   
   const [isCompact, setIsCompact] = useState(false)
   const [lastScrollY, setLastScrollY] = useState(0)

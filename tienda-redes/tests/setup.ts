@@ -19,6 +19,9 @@ vi.mock("next/cache", () => ({
 
 // Cliente Prisma mockeado con encadenamiento simple
 export const prismaMock = {
+  user: {
+    create: vi.fn()
+  },
   cart: {
     findFirst: vi.fn(),
     findUnique: vi.fn(),
