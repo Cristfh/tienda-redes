@@ -1,9 +1,9 @@
 <!-- BEGIN:nextjs-agent-rules -->
 
-## This is NOT the Next.js you know
+## Esta no es la versión de Next.js que conoces
 
-This version has breaking changes — APIs, conventions, and file structure may all differ from your training data. Read the relevant guide in `node_modules/next/dist/docs/` (resolved from this file's directory; in monorepos the `next` package may not be visible from the repo root) before writing any code. Heed deprecation notices.
+Este proyecto usa una versión de Next.js con cambios incompatibles respecto a versiones anteriores. Las API, las convenciones y la estructura de archivos pueden diferir de patrones conocidos. Antes de modificar código, consulta las guías correspondientes en `node_modules/next/dist/docs/` y atiende los avisos de obsolescencia.
 
-This block is written and re-added by `next dev` — verify at `node_modules/next/dist/server/lib/generate-agent-files.js`. Removing it from a diff only re-creates the uncommitted change; committing it with your work keeps the tree clean.
+Este bloque lo genera y actualiza `next dev`. Verifica su origen en `node_modules/next/dist/server/lib/generate-agent-files.js`. Se debe conservar en el repositorio para evitar que aparezca repetidamente como un cambio sin confirmar.
 
 <!-- END:nextjs-agent-rules -->
