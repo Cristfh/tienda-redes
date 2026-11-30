@@ -34,7 +34,7 @@ DATABASE_URL="postgresql://USUARIO:CONTRASENA@HOST:5432/BASE_DE_DATOS?sslmode=re
 NEXTAUTH_SECRET="tu-clave-secreta"
 
 # Solo son necesarios si vas a ejecutar npm run db:seed
-ADMIN_NAME="Tu nombre"
+ADMIN_NAME="Nombre del administrador"
 ADMIN_EMAIL="admin@example.com"
 ADMIN_PASSWORD="elige-una-clave-segura"
 ```
