@@ -1,6 +1,7 @@
 // app/admin/productos/page.tsx
 import { Suspense } from 'react';
 import { PrismaClient } from '@prisma/client';
+import { updateProductImage } from '@/lib/actions/admin';
 
 const prisma = new PrismaClient();
 
@@ -26,6 +27,7 @@ async function ListaProductos() {
         <table className="w-full text-left border-collapse">
           <thead>
             <tr className="bg-zinc-950/50 border-b border-zinc-800 text-zinc-400 text-sm">
+              <th className="px-6 py-4 font-medium">Imagen</th>
               <th className="px-6 py-4 font-medium">Nombre del Producto</th>
               <th className="px-6 py-4 font-medium">Marca</th>
               <th className="px-6 py-4 font-medium">Variantes</th>
@@ -35,6 +37,22 @@ async function ListaProductos() {
           <tbody className="divide-y divide-zinc-800">
             {products.map((product) => (
               <tr key={product.id} className="hover:bg-zinc-800/50 transition-colors">
+                <td className="px-6 py-4">
+                  <div className="flex items-center gap-3">
+                    {Array.isArray(product.images) && product.images.length > 0 ? (
+                      // eslint-disable-next-line @next/next/no-img-element
+                      <img
+                        src={String(product.images[0])}
+                        alt={product.name}
+                        className="h-14 w-14 rounded-lg object-cover border border-zinc-700"
+                      />
+                    ) : (
+                      <div className="h-14 w-14 rounded-lg border border-dashed border-zinc-700 bg-zinc-950 flex items-center justify-center text-zinc-600 text-xs">
+                        Sin foto
+                      </div>
+                    )}
+                  </div>
+                </td>
                 <td className="px-6 py-4 text-white font-medium">
                   {product.name}
                 </td>
@@ -47,12 +65,21 @@ async function ListaProductos() {
                   </span>
                 </td>
                 <td className="px-6 py-4 text-right">
-                  <button className="text-emerald-500 hover:text-emerald-400 text-sm font-medium mr-4">
-                    Editar
-                  </button>
-                  <button className="text-red-500 hover:text-red-400 text-sm font-medium">
-                    Eliminar
-                  </button>
+                  <form action={updateProductImage} className="flex items-center justify-end gap-2">
+                    <input type="hidden" name="productId" value={product.id} />
+                    <input
+                      type="file"
+                      name="image"
+                      accept="image/jpeg,image/png,image/webp,image/avif"
+                      className="max-w-44 text-xs text-zinc-400 file:mr-2 file:rounded-md file:border-0 file:bg-zinc-800 file:px-3 file:py-2 file:text-xs file:font-medium file:text-zinc-200 hover:file:bg-zinc-700"
+                    />
+                    <button
+                      type="submit"
+                      className="shrink-0 rounded-md bg-emerald-600 px-3 py-2 text-xs font-medium text-white hover:bg-emerald-500"
+                    >
+                      Guardar foto
+                    </button>
+                  </form>
                 </td>
               </tr>
             ))}
