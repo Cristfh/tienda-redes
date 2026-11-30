@@ -139,7 +139,7 @@ export function Navbar() {
                       {session.user?.name}
                     </span>
                     <button 
-                      onClick={() => signOut({ callbackUrl: "/" })}
+                      onClick={() => signOut({ callbackUrl: "/", redirect: true })}
                       className="text-xs bg-emerald-950/50 hover:bg-emerald-950 text-emerald-100 px-3 py-2 rounded-full transition-colors whitespace-nowrap"
                     >
                       Salir
@@ -201,7 +201,7 @@ export function Navbar() {
                 <p className="px-4 py-2 text-sm text-emerald-200">{session.user?.name ?? session.user?.email}</p>
                 <button
                   type="button"
-                  onClick={() => signOut({ callbackUrl: "/" })}
+                  onClick={() => signOut({ callbackUrl: "/", redirect: true })}
                   className="w-full rounded-2xl px-4 py-3 text-left text-sm text-emerald-50 transition-colors hover:bg-white/10 hover:text-white"
                 >
                   Cerrar sesión

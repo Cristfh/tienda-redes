@@ -7,6 +7,7 @@ const prisma = new PrismaClient()
 async function main() {
   const adminEmail = process.env.ADMIN_EMAIL?.trim().toLowerCase()
   const adminPassword = process.env.ADMIN_PASSWORD
+  const adminName = process.env.ADMIN_NAME?.trim() || "Administrador"
   if (!adminEmail || !adminPassword?.trim()) {
     throw new Error("ADMIN_EMAIL y ADMIN_PASSWORD son obligatorios para ejecutar el seed")
   }
@@ -151,10 +152,14 @@ async function main() {
 
   // 4. Usuarios
   const adminHash = await bcrypt.hash(adminPassword, 10)
+  await prisma.user.updateMany({
+    where: { role: "ADMIN", email: { not: adminEmail } },
+    data: { role: "CUSTOMER" }
+  })
   await prisma.user.upsert({
     where: { email: adminEmail },
-    update: { passwordHash: adminHash, role: "ADMIN" },
-    create: { email: adminEmail, name: "Admin", passwordHash: adminHash, role: "ADMIN" }
+    update: { name: adminName, passwordHash: adminHash, role: "ADMIN" },
+    create: { email: adminEmail, name: adminName, passwordHash: adminHash, role: "ADMIN" }
   })
 
   console.log("✅ Seed completado. 10 productos insertados.")
