@@ -2,7 +2,7 @@
 "use client"
 
 import { useState } from "react"
-import { signIn } from "next-auth/react"
+import { getSession, signIn } from "next-auth/react"
 import { useRouter } from "next/navigation"
 import { motion } from "framer-motion"
 import Link from "next/link"
@@ -10,8 +10,8 @@ import Image from "next/image"
 
 export default function LoginPage() {
   const router = useRouter()
-  const [email, setEmail] = useState("admin@tienda.com")
-  const [password, setPassword] = useState("admin123")
+  const [email, setEmail] = useState("")
+  const [password, setPassword] = useState("")
   const [error, setError] = useState("")
   const [isLoading, setIsLoading] = useState(false)
 
@@ -20,18 +20,25 @@ export default function LoginPage() {
     setIsLoading(true)
     setError("")
 
-    const res = await signIn("credentials", {
-      email,
-      password,
-      redirect: false,
-    })
+    try {
+      const res = await signIn("credentials", {
+        email: email.trim().toLowerCase(),
+        password,
+        redirect: false,
+      })
 
-    if (res?.error) {
-      setError(res.error)
-      setIsLoading(false)
-    } else {
-      router.push("/")
+      if (res?.error) {
+        setError(res.error)
+        setIsLoading(false)
+        return
+      }
+
+      const session = await getSession()
+      router.push(session?.user?.role === "ADMIN" ? "/admin" : "/")
       router.refresh()
+    } catch {
+      setError("No se pudo iniciar sesión. Inténtalo nuevamente.")
+      setIsLoading(false)
     }
   }
 
@@ -84,6 +91,9 @@ export default function LoginPage() {
               type="email"
               value={email}
               onChange={(e) => setEmail(e.target.value)}
+              autoComplete="email"
+              autoCapitalize="none"
+              spellCheck={false}
               className="w-full bg-[#0a0f14] border border-white/10 p-4 rounded-xl text-white outline-none focus:border-emerald-500 focus:ring-1 focus:ring-emerald-500 transition-all"
               placeholder="tu@correo.com"
               required
@@ -96,6 +106,7 @@ export default function LoginPage() {
               type="password"
               value={password}
               onChange={(e) => setPassword(e.target.value)}
+              autoComplete="current-password"
               className="w-full bg-[#0a0f14] border border-white/10 p-4 rounded-xl text-white outline-none focus:border-emerald-500 focus:ring-1 focus:ring-emerald-500 transition-all"
               placeholder="••••••••"
               required

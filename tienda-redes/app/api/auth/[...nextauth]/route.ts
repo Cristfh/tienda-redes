@@ -16,8 +16,10 @@ export const authOptions: AuthOptions = {
           throw new Error("Credenciales inválidas")
         }
 
+        const email = credentials.email.trim().toLowerCase()
+
         const user = await prisma.user.findUnique({
-          where: { email: credentials.email }
+          where: { email }
         })
 
         if (!user || !user.passwordHash) {
