@@ -17,67 +17,60 @@ function safeFileName(value: string) {
     .replace(/^-+|-+$/g, "")
 }
 
-export async function updateProductImage(formData: FormData) {
-  try {
-    const session = await getServerSession(authOptions)
-    if (!session || session.user?.role !== "ADMIN") {
-      return { success: false, error: "No autorizado" }
-    }
-
-    const productId = String(formData.get("productId") || "").trim()
-    const image = formData.get("image")
-    if (!productId) {
-      return { success: false, error: "Producto no válido" }
-    }
-    if (!(image instanceof File) || image.size === 0) {
-      return { success: false, error: "Selecciona una imagen" }
-    }
-
-    const allowedTypes = ["image/jpeg", "image/png", "image/webp", "image/avif"]
-    if (!allowedTypes.includes(image.type)) {
-      return { success: false, error: "Formato no permitido. Usa JPG, PNG, WebP o AVIF." }
-    }
-    if (image.size > 5 * 1024 * 1024) {
-      return { success: false, error: "La imagen no puede superar 5 MB" }
-    }
-
-    const product = await prisma.product.findUnique({
-      where: { id: productId },
-      select: { slug: true },
-    })
-    if (!product) {
-      return { success: false, error: "El producto no existe" }
-    }
-
-    const extension = {
-      "image/jpeg": "jpg",
-      "image/png": "png",
-      "image/webp": "webp",
-      "image/avif": "avif",
-    }[image.type]
-    const baseName = safeFileName(product.slug) || "producto"
-    const fileName = `${baseName}-${Date.now()}.${extension}`
-    const uploadsDirectory = path.join(process.cwd(), "public", "uploads")
-    await mkdir(uploadsDirectory, { recursive: true })
-    await writeFile(path.join(uploadsDirectory, fileName), Buffer.from(await image.arrayBuffer()))
-
-    const imageUrl = `/uploads/${fileName}`
-    await prisma.product.update({
-      where: { id: productId },
-      data: { images: [imageUrl] },
-    })
-
-    revalidatePath("/")
-    revalidatePath("/productos")
-    revalidatePath(`/productos/${product.slug}`)
-    revalidatePath("/ofertas")
-    revalidatePath("/admin/productos")
-
-    return { success: true, imageUrl }
-  } catch (error) {
-    console.error("Error al actualizar la imagen del producto:", error)
-    return { success: false, error: "No se pudo guardar la imagen" }
+export async function updateProductImage(formData: FormData): Promise<void> {
+  const session = await getServerSession(authOptions)
+  if (!session || session.user?.role !== "ADMIN") {
+    throw new Error("No autorizado")
   }
+
+  const productId = String(formData.get("productId") || "").trim()
+  const image = formData.get("image")
+  if (!productId) {
+    throw new Error("Producto no válido")
+  }
+  if (!(image instanceof File) || image.size === 0) {
+    throw new Error("Selecciona una imagen")
+  }
+
+  const allowedTypes = ["image/jpeg", "image/png", "image/webp", "image/avif"]
+  if (!allowedTypes.includes(image.type)) {
+    throw new Error("Formato no permitido. Usa JPG, PNG, WebP o AVIF.")
+  }
+  if (image.size > 5 * 1024 * 1024) {
+    throw new Error("La imagen no puede superar 5 MB")
+  }
+
+  const product = await prisma.product.findUnique({
+    where: { id: productId },
+    select: { slug: true },
+  })
+  if (!product) {
+    throw new Error("El producto no existe")
+  }
+
+  const extension = {
+    "image/jpeg": "jpg",
+    "image/png": "png",
+    "image/webp": "webp",
+    "image/avif": "avif",
+  }[image.type]
+  const baseName = safeFileName(product.slug) || "producto"
+  const fileName = `${baseName}-${Date.now()}.${extension}`
+  const uploadsDirectory = path.join(process.cwd(), "public", "uploads")
+
+  await mkdir(uploadsDirectory, { recursive: true })
+  await writeFile(path.join(uploadsDirectory, fileName), Buffer.from(await image.arrayBuffer()))
+
+  await prisma.product.update({
+    where: { id: productId },
+    data: { images: [`/uploads/${fileName}`] },
+  })
+
+  revalidatePath("/")
+  revalidatePath("/productos")
+  revalidatePath(`/productos/${product.slug}`)
+  revalidatePath("/ofertas")
+  revalidatePath("/admin/productos")
 }
 
 export async function deleteOrder(orderId: string) {
