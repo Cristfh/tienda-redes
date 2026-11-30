@@ -39,16 +39,45 @@ export function YappySimulatorForm({ total }: { total: number }) {
     return () => window.clearTimeout(timer)
   }, [step])
 
+  useEffect(() => {
+    if (step !== "amount") return
+
+    const handlePhysicalKey = (event: KeyboardEvent) => {
+      if (
+        event.target instanceof HTMLInputElement ||
+        event.target instanceof HTMLTextAreaElement
+      ) {
+        return
+      }
+
+      if (/^\d$/.test(event.key) || event.key === "." || event.key === ",") {
+        event.preventDefault()
+        const key = event.key === "," ? "." : event.key
+        setAmount(current => {
+          if (key === ".") {
+            if (current.includes(".")) return current
+            return current ? `${current}.` : "0."
+          }
+          const decimals = current.split(".")[1]
+          if (decimals && decimals.length >= 2) return current
+          if (current === "" || current === "0") return key
+          return `${current}${key}`
+        })
+      } else if (event.key === "Backspace") {
+        event.preventDefault()
+        setAmount(current => current.length <= 1 ? "" : current.slice(0, -1))
+      }
+    }
+
+    window.addEventListener("keydown", handlePhysicalKey)
+    return () => window.removeEventListener("keydown", handlePhysicalKey)
+  }, [step])
+
   const parsedAmount = Number(amount)
   const isExactAmount =
     amount !== "" &&
     Number.isFinite(parsedAmount) &&
     Math.round(parsedAmount * 100) === Math.round(total * 100)
-  const formattedAmount = Number(amount || "0").toLocaleString("en-US", {
-    minimumFractionDigits: 2,
-    maximumFractionDigits: 2,
-  })
-
   const handleKeypad = (key: string) => {
     setAmount(current => {
       if (key === "delete") {
@@ -125,52 +154,52 @@ export function YappySimulatorForm({ total }: { total: number }) {
       <div className="relative flex h-[calc(100dvh-1rem)] w-full max-w-97.5 flex-col overflow-hidden rounded-[2.7rem] border-[9px] border-[#18212b] bg-[#f4faff] shadow-[0_28px_80px_rgba(16,45,68,0.3)] sm:h-[min(820px,calc(100dvh-2.5rem))] max-sm:max-w-none max-sm:rounded-none max-sm:border-0">
         {step === "amount" && (
           <>
-            <header className="relative z-10 flex h-14 shrink-0 items-center justify-center bg-[#21aef0] px-5 text-white">
+            <header className="relative z-10 flex h-16 shrink-0 items-center justify-center bg-linear-to-br from-[#45c9ff] to-[#1688d9] px-5 pb-2 text-white shadow-[0_4px_16px_rgba(21,130,198,0.18)]">
               <button
                 type="button"
                 onClick={() => window.history.length > 1 ? router.back() : router.push("/checkout")}
                 aria-label="Volver al checkout"
-                className="absolute left-4 rounded-full p-1 transition hover:bg-white/15"
+                className="absolute bottom-3.5 left-4 flex h-9 w-9 items-center justify-center rounded-full transition hover:bg-white/15 active:scale-95"
               >
                 <ArrowLeft className="h-5 w-5" />
               </button>
-              <span className="text-sm font-bold">Enviar</span>
+              <span className="text-base font-bold tracking-tight">Enviar</span>
             </header>
 
-            <main className="flex min-h-0 flex-1 flex-col overflow-hidden bg-[#f4faff]">
-              <div className="relative shrink-0 bg-[#21aef0] px-4 pb-4 pt-7">
-                <div className="absolute inset-x-0 bottom-0 h-8 rounded-t-[50%] bg-[#f4faff]" />
-                <section className="relative rounded-2xl bg-white px-4 pb-2 pt-7 text-center shadow-[0_5px_16px_rgba(30,75,105,0.15)]">
-                  <div className="absolute -top-6 left-1/2 flex h-12 w-12 -translate-x-1/2 items-center justify-center rounded-2xl border-4 border-white bg-[#f5c2d1] text-base font-black text-[#1474c5] shadow-md">
+            <main className="flex min-h-0 flex-1 flex-col overflow-y-auto bg-[#f4faff]">
+              <div className="relative shrink-0 bg-linear-to-br from-[#45c9ff] to-[#1688d9] px-4 pb-4 pt-5">
+                <div className="absolute inset-x-0 bottom-0 h-9 rounded-t-[50%] bg-[#f4faff]" />
+                <section className="relative rounded-[1.35rem] bg-white px-5 pb-2 pt-7 text-center shadow-[0_12px_28px_rgba(24,87,129,0.16)]">
+                  <div className="absolute -top-7 left-1/2 flex h-14 w-14 -translate-x-1/2 items-center justify-center rounded-full border-[5px] border-white bg-[#ffc8d7] text-lg font-black text-[#1474c5] shadow-[0_5px_12px_rgba(30,75,105,0.16)]">
                     NP
                   </div>
-                  <h1 className="text-sm font-bold text-slate-700">Network Pro</h1>
-                  <p className="mt-1 flex items-center justify-center gap-1 text-xs font-medium text-slate-500">
-                    <Smartphone className="h-3.5 w-3.5 text-[#1981d5]" />
+                  <h1 className="text-[15px] font-bold text-slate-800">Network Pro</h1>
+                  <p className="mt-1 flex items-center justify-center gap-1.5 text-xs font-medium text-slate-500">
+                    <Smartphone className="h-3.5 w-3.5 text-[#1688d9]" />
                     +507 6000-0000
                   </p>
 
-                  <div className="mx-auto mt-3 flex max-w-61.25 items-center justify-center gap-3 border-b border-[#a8ccef] pb-1">
-                    <span className="text-3xl font-semibold text-[#1681dc]">$</span>
+                  <div className="mx-auto mt-3 flex max-w-64 items-center justify-center gap-3 border-b-2 border-[#78b9e8] pb-1">
+                    <span className="text-3xl font-bold text-[#1688d9]">$</span>
                     <input
                       type="text"
                       inputMode="decimal"
                       aria-label="Monto ingresado"
                       autoComplete="off"
                       value={amount}
-                      placeholder={formattedAmount}
+                      placeholder="0.00"
                       onFocus={event => event.currentTarget.select()}
                       onChange={event => {
                         const nextAmount = event.target.value.replace(",", ".")
                         if (/^\d*\.?\d{0,2}$/.test(nextAmount)) setAmount(nextAmount)
                       }}
-                      className="min-w-0 flex-1 bg-transparent text-right text-4xl font-semibold tabular-nums text-[#1979d2] outline-none placeholder:text-[#1979d2]"
+                      className="min-w-0 flex-1 bg-transparent text-right text-4xl leading-none font-bold tabular-nums text-[#1688d9] outline-none placeholder:text-[#1688d9]"
                     />
                   </div>
-                  <p className="mt-2 text-[11px] text-slate-500">
-                    Total del pedido: <span className="font-semibold">{formatCurrency(total)}</span>
+                  <p className="mt-2.5 text-[11px] text-slate-500">
+                    Total del pedido: <span className="font-bold text-slate-600">{formatCurrency(total)}</span>
                   </p>
-                  <label htmlFor="yappy-message" className="mt-3 flex items-center gap-2 border-t border-slate-100 pt-2">
+                  <label htmlFor="yappy-message" className="mt-2 flex h-9 items-center gap-2 rounded-full border border-slate-100 bg-[#f4f7fa] px-4 transition focus-within:border-[#78b9e8] focus-within:bg-white focus-within:shadow-[0_0_0_3px_rgba(33,174,240,0.12)]">
                     <input
                       id="yappy-message"
                       value={message}
@@ -179,27 +208,27 @@ export function YappySimulatorForm({ total }: { total: number }) {
                       placeholder="Agregar mensaje"
                       className="min-w-0 flex-1 bg-transparent text-left text-xs text-slate-700 outline-none placeholder:text-slate-400"
                     />
-                    <MessageCircle className="h-5 w-5 shrink-0 rounded-md bg-[#1681dc] p-1 text-white" />
+                    <MessageCircle className="h-7 w-7 shrink-0 rounded-full bg-[#1688d9] p-1.5 text-white" />
                   </label>
                 </section>
               </div>
 
-              <div className="flex flex-1 flex-col justify-end px-4 pb-3">
-                <div className="grid grid-cols-3 gap-x-3 gap-y-0">
+              <div className="flex shrink-0 flex-col justify-end px-5 pb-3">
+                <div className="grid grid-cols-3 gap-x-2 gap-y-0">
                   {keypadKeys.map(key => (
                     <button
                       key={key}
                       type="button"
                       onClick={() => handleKeypad(key)}
                       aria-label={key === "delete" ? "Borrar último dígito" : key}
-                      className="flex h-10 items-center justify-center rounded-xl text-2xl font-medium text-slate-600 transition hover:bg-white active:bg-blue-100"
+                      className="flex h-10 items-center justify-center rounded-2xl text-2xl font-semibold text-slate-700 transition hover:bg-white active:scale-90 active:bg-[#dff3fd]"
                     >
-                      {key === "delete" ? <X className="h-5 w-5 rounded bg-slate-400 text-white" /> : key}
+                      {key === "delete" ? <X className="h-5 w-5 rounded-full bg-slate-400 p-1 text-white" /> : key}
                     </button>
                   ))}
                 </div>
                 {!isExactAmount && (
-                  <p className="mb-2 text-center text-xs text-slate-500">
+                  <p className="mb-2.5 mt-1 text-center text-xs text-slate-500">
                     Ingresa el total exacto del pedido para continuar.
                   </p>
                 )}
@@ -210,7 +239,7 @@ export function YappySimulatorForm({ total }: { total: number }) {
                     setVerified(false)
                     setStep("confirm")
                   }}
-                  className="mt-1 h-10 w-full rounded-full bg-[#1472bd] font-bold text-white transition hover:bg-[#0d64ad] disabled:cursor-not-allowed disabled:bg-[#b2d2ef]"
+                  className="mt-1 h-11 w-full rounded-full bg-linear-to-r from-[#1688d9] to-[#43bff4] text-base font-bold text-white shadow-[0_8px_20px_rgba(22,136,217,0.22)] transition hover:-translate-y-0.5 hover:shadow-[0_10px_24px_rgba(22,136,217,0.28)] active:translate-y-0 disabled:cursor-not-allowed disabled:bg-none disabled:bg-[#b2d2ef] disabled:shadow-none"
                 >
                   Siguiente
                 </button>
